@@ -1,0 +1,6 @@
+{
+  "name": "Kestrel Nova Policy Q&A Assistant",
+  "description": "Retrieval-Augmented Generation assistant for Kestrel Nova Ltd company policies with exact-quote citations and strict refusal.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
