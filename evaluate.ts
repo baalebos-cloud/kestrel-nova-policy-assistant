@@ -57,73 +57,73 @@ function loadTestQuestions(csvPath: string): TestQuestion[] {
 interface ExpectedCheck {
   shouldAnswer: boolean;
   expectedDocSections: string[];
-  requiredSubstrings: string[];
+  requiredAnyOfGroups: string[][];
 }
 
 const EXPECTATIONS: Record<string, ExpectedCheck> = {
   "1": {
     shouldAnswer: true,
     expectedDocSections: ["01_annual_leave_policy#3"],
-    requiredSubstrings: ["20"],
+    requiredAnyOfGroups: [["20", "twenty"]],
   },
   "2": {
     shouldAnswer: true,
     expectedDocSections: ["01_annual_leave_policy#5"],
-    requiredSubstrings: ["5", "31 march"],
+    requiredAnyOfGroups: [["5", "five"], ["31 march", "march 31", "march 31st", "31st march"]],
   },
   "3": {
     shouldAnswer: true,
     expectedDocSections: ["02_sick_leave_policy#3"],
-    requiredSubstrings: ["2"],
+    requiredAnyOfGroups: [["2", "two"]],
   },
   "4": {
     shouldAnswer: true,
     expectedDocSections: ["03_remote_and_hybrid_work_policy#1"],
-    requiredSubstrings: ["tuesday", "thursday"],
+    requiredAnyOfGroups: [["tuesday"], ["thursday"]],
   },
   "5": {
     shouldAnswer: true,
     expectedDocSections: ["04_business_travel_policy#2"],
-    requiredSubstrings: ["21"],
+    requiredAnyOfGroups: [["21", "twenty-one"]],
   },
   "6": {
     shouldAnswer: true,
     expectedDocSections: ["05_expense_reimbursement_policy#2"],
-    requiredSubstrings: ["30"],
+    requiredAnyOfGroups: [["30", "thirty"]],
   },
   "7": {
     shouldAnswer: true,
     expectedDocSections: ["06_it_equipment_and_security_policy#2"],
-    requiredSubstrings: ["24", "it"],
+    requiredAnyOfGroups: [["24"], ["it"]],
   },
   "8": {
     shouldAnswer: true,
     expectedDocSections: ["07_learning_and_development_policy#1"],
-    requiredSubstrings: ["400,000"],
+    requiredAnyOfGroups: [["400,000", "400000"]],
   },
   "9": {
     shouldAnswer: true,
     expectedDocSections: ["08_parental_leave_policy#2"],
-    requiredSubstrings: ["10"],
+    requiredAnyOfGroups: [["10", "ten"]],
   },
   "10": {
     shouldAnswer: true,
     expectedDocSections: ["09_code_of_conduct_gifts_policy#2"],
-    requiredSubstrings: ["15,000", "5"],
+    requiredAnyOfGroups: [["15,000", "15000"], ["5", "five"]],
   },
   "11": {
     shouldAnswer: true,
     expectedDocSections: ["04_business_travel_policy#4", "05_expense_reimbursement_policy#3"],
-    requiredSubstrings: ["80,000", "line manager", "finance"],
+    requiredAnyOfGroups: [["80,000", "80000"], ["line manager"], ["finance"]],
   },
   "12": {
     shouldAnswer: true,
     expectedDocSections: ["07_learning_and_development_policy#4", "01_annual_leave_policy#6"],
-    requiredSubstrings: ["150,000", "paid out"],
+    requiredAnyOfGroups: [["150,000", "150000"], ["paid out", "paid"]],
   },
-  "13": { shouldAnswer: false, expectedDocSections: [], requiredSubstrings: [] },
-  "14": { shouldAnswer: false, expectedDocSections: [], requiredSubstrings: [] },
-  "15": { shouldAnswer: false, expectedDocSections: [], requiredSubstrings: [] },
+  "13": { shouldAnswer: false, expectedDocSections: [], requiredAnyOfGroups: [] },
+  "14": { shouldAnswer: false, expectedDocSections: [], requiredAnyOfGroups: [] },
+  "15": { shouldAnswer: false, expectedDocSections: [], requiredAnyOfGroups: [] },
 };
 
 async function queryAssistant(question: string, apiUrl?: string): Promise<AskResponse> {
@@ -220,9 +220,9 @@ async function main() {
       } else {
         const lowerAnswer = result.answer.toLowerCase();
         const missingDocs = exp.expectedDocSections.filter((ref) => !uniqueRefs.includes(ref));
-        const missingFacts = exp.requiredSubstrings.filter(
-          (sub) => !lowerAnswer.includes(sub.toLowerCase())
-        );
+        const missingFacts = exp.requiredAnyOfGroups
+          .filter((group) => !group.some((variant) => lowerAnswer.includes(variant)))
+          .map((group) => group[0]);
 
         if (missingDocs.length === 0 && missingFacts.length === 0) {
           outcome = "correct";

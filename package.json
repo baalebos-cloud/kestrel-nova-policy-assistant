@@ -7,6 +7,7 @@
     "dev": "PORT=3000 tsx server.ts",
     "start": "tsx server.ts",
     "evaluate": "tsx evaluate.ts",
+    "test": "tsx --test tests/contract.test.ts",
     "build": "vite build",
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",

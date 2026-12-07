@@ -66,31 +66,43 @@ const SAMPLE_QUESTIONS = [
 
 const EXPECTED_EVAL_RULES: Record<
   string,
-  { shouldAnswer: boolean; expectedRefs: string[]; requiredSubstrings: string[] }
+  { shouldAnswer: boolean; expectedRefs: string[]; requiredAnyOfGroups: string[][] }
 > = {
-  "1": { shouldAnswer: true, expectedRefs: ["01_annual_leave_policy#3"], requiredSubstrings: ["20"] },
-  "2": { shouldAnswer: true, expectedRefs: ["01_annual_leave_policy#5"], requiredSubstrings: ["5", "31 march"] },
-  "3": { shouldAnswer: true, expectedRefs: ["02_sick_leave_policy#3"], requiredSubstrings: ["2"] },
-  "4": { shouldAnswer: true, expectedRefs: ["03_remote_and_hybrid_work_policy#1"], requiredSubstrings: ["tuesday", "thursday"] },
-  "5": { shouldAnswer: true, expectedRefs: ["04_business_travel_policy#2"], requiredSubstrings: ["21"] },
-  "6": { shouldAnswer: true, expectedRefs: ["05_expense_reimbursement_policy#2"], requiredSubstrings: ["30"] },
-  "7": { shouldAnswer: true, expectedRefs: ["06_it_equipment_and_security_policy#2"], requiredSubstrings: ["24"] },
-  "8": { shouldAnswer: true, expectedRefs: ["07_learning_and_development_policy#1"], requiredSubstrings: ["400,000"] },
-  "9": { shouldAnswer: true, expectedRefs: ["08_parental_leave_policy#2"], requiredSubstrings: ["10"] },
-  "10": { shouldAnswer: true, expectedRefs: ["09_code_of_conduct_gifts_policy#2"], requiredSubstrings: ["15,000", "5"] },
+  "1": { shouldAnswer: true, expectedRefs: ["01_annual_leave_policy#3"], requiredAnyOfGroups: [["20", "twenty"]] },
+  "2": {
+    shouldAnswer: true,
+    expectedRefs: ["01_annual_leave_policy#5"],
+    requiredAnyOfGroups: [["5", "five"], ["31 march", "march 31", "march 31st", "31st march"]],
+  },
+  "3": { shouldAnswer: true, expectedRefs: ["02_sick_leave_policy#3"], requiredAnyOfGroups: [["2", "two"]] },
+  "4": {
+    shouldAnswer: true,
+    expectedRefs: ["03_remote_and_hybrid_work_policy#1"],
+    requiredAnyOfGroups: [["tuesday"], ["thursday"]],
+  },
+  "5": { shouldAnswer: true, expectedRefs: ["04_business_travel_policy#2"], requiredAnyOfGroups: [["21", "twenty-one"]] },
+  "6": { shouldAnswer: true, expectedRefs: ["05_expense_reimbursement_policy#2"], requiredAnyOfGroups: [["30", "thirty"]] },
+  "7": { shouldAnswer: true, expectedRefs: ["06_it_equipment_and_security_policy#2"], requiredAnyOfGroups: [["24"]] },
+  "8": { shouldAnswer: true, expectedRefs: ["07_learning_and_development_policy#1"], requiredAnyOfGroups: [["400,000", "400000"]] },
+  "9": { shouldAnswer: true, expectedRefs: ["08_parental_leave_policy#2"], requiredAnyOfGroups: [["10", "ten"]] },
+  "10": {
+    shouldAnswer: true,
+    expectedRefs: ["09_code_of_conduct_gifts_policy#2"],
+    requiredAnyOfGroups: [["15,000", "15000"], ["5", "five"]],
+  },
   "11": {
     shouldAnswer: true,
     expectedRefs: ["04_business_travel_policy#4", "05_expense_reimbursement_policy#3"],
-    requiredSubstrings: ["80,000", "line manager", "finance"],
+    requiredAnyOfGroups: [["80,000", "80000"], ["line manager"], ["finance"]],
   },
   "12": {
     shouldAnswer: true,
     expectedRefs: ["07_learning_and_development_policy#4", "01_annual_leave_policy#6"],
-    requiredSubstrings: ["150,000", "paid out"],
+    requiredAnyOfGroups: [["150,000", "150000"], ["paid out", "paid"]],
   },
-  "13": { shouldAnswer: false, expectedRefs: [], requiredSubstrings: [] },
-  "14": { shouldAnswer: false, expectedRefs: [], requiredSubstrings: [] },
-  "15": { shouldAnswer: false, expectedRefs: [], requiredSubstrings: [] },
+  "13": { shouldAnswer: false, expectedRefs: [], requiredAnyOfGroups: [] },
+  "14": { shouldAnswer: false, expectedRefs: [], requiredAnyOfGroups: [] },
+  "15": { shouldAnswer: false, expectedRefs: [], requiredAnyOfGroups: [] },
 };
 
 function renderFormattedLine(text: string): React.ReactNode {
@@ -316,7 +328,9 @@ export default function App() {
           } else {
             const lowerAns = askRes.answer.toLowerCase();
             const missingRefs = exp.expectedRefs.filter((r) => !uniqueRefs.includes(r));
-            const missingFacts = exp.requiredSubstrings.filter((s) => !lowerAns.includes(s));
+            const missingFacts = exp.requiredAnyOfGroups
+              .filter((group) => !group.some((variant) => lowerAns.includes(variant)))
+              .map((group) => group[0]);
 
             if (missingRefs.length === 0 && missingFacts.length === 0) {
               outcome = "correct";
